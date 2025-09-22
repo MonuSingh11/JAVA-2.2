@@ -1,0 +1,140 @@
+import java.io.*;
+import java.util.*;
+
+// Part a: Sum of Integers Using Autoboxing and Unboxing
+class SumIntegers {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList<Integer> numbers = new ArrayList<>();
+        System.out.println("Enter integers separated by space:");
+        String input = sc.nextLine();
+        String[] tokens = input.split(" ");
+        for (String token : tokens) {
+            Integer num = Integer.parseInt(token);
+            numbers.add(num);
+        }
+        int sum = 0;
+        for (Integer n : numbers) {
+            sum += n;
+        }
+        System.out.println("Total sum: " + sum);
+    }
+}
+
+// Part b: Serialization and Deserialization of a Student Object
+class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+    String studentID;
+    String name;
+    String grade;
+    public Student(String studentID, String name, String grade) {
+        this.studentID = studentID;
+        this.name = name;
+        this.grade = grade;
+    }
+}
+
+class StudentSerialization {
+    public static void main(String[] args) throws Exception {
+        Student s = new Student("S101", "Alice", "A");
+        FileOutputStream fos = new FileOutputStream("student.dat");
+        ObjectOutputStream oos = new ObjectOutputStream(fos);
+        oos.writeObject(s);
+        oos.close();
+        fos.close();
+
+        FileInputStream fis = new FileInputStream("student.dat");
+        ObjectInputStream ois = new ObjectInputStream(fis);
+        Student deserialized = (Student) ois.readObject();
+        ois.close();
+        fis.close();
+
+        System.out.println("Student ID: " + deserialized.studentID);
+        System.out.println("Name: " + deserialized.name);
+        System.out.println("Grade: " + deserialized.grade);
+    }
+}
+
+// Part c: Menu-Based Employee Management System Using File Handling
+class Employee implements Serializable {
+    private static final long serialVersionUID = 1L;
+    String id;
+    String name;
+    String designation;
+    double salary;
+    public Employee(String id, String name, String designation, double salary) {
+        this.id = id;
+        this.name = name;
+        this.designation = designation;
+        this.salary = salary;
+    }
+}
+
+class EmployeeManagement {
+    static final String FILE_NAME = "employees.dat";
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("1. Add Employee");
+            System.out.println("2. Display All Employees");
+            System.out.println("3. Exit");
+            System.out.print("Choose an option: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Employee ID: ");
+                    String id = sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Designation: ");
+                    String desig = sc.nextLine();
+                    System.out.print("Enter Salary: ");
+                    double salary = sc.nextDouble();
+                    sc.nextLine();
+                    Employee e = new Employee(id, name, desig, salary);
+                    try {
+                        FileOutputStream fos = new FileOutputStream(FILE_NAME, true);
+                        ObjectOutputStream oos;
+                        File file = new File(FILE_NAME);
+                        if (file.length() == 0) {
+                            oos = new ObjectOutputStream(fos);
+                        } else {
+                            oos = new AppendableObjectOutputStream(fos);
+                        }
+                        oos.writeObject(e);
+                        oos.close();
+                        fos.close();
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    }
+                    break;
+                case 2:
+                    try {
+                        FileInputStream fis = new FileInputStream(FILE_NAME);
+                        ObjectInputStream ois = new ObjectInputStream(fis);
+                        while (true) {
+                            Employee emp = (Employee) ois.readObject();
+                            System.out.println("ID: " + emp.id + ", Name: " + emp.name + ", Designation: " + emp.designation + ", Salary: " + emp.salary);
+                        }
+                    } catch (EOFException eof) {
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    }
+                    break;
+                case 3:
+                    System.exit(0);
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+}
+
+class AppendableObjectOutputStream extends ObjectOutputStream {
+    public AppendableObjectOutputStream(OutputStream out) throws IOException {
+        super(out);
+    }
+    protected void writeStreamHeader() throws IOException {
+    }
+}
